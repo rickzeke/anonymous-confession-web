@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>匿名坦白局</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap');
+  *{margin:0;padding:0;box-sizing:border-box}
+  :root{
+    --bg:#0d0d1a;
+    --card:#13132a;
+    --card2:#1a1a38;
+    --border:#2a2a50;
+    --text:#e0dff0;
+    --text2:#8a88a8;
+    --purple:#8b5cf6;
+    --blue:#4f8ef7;
+    --pink:#ec4899;
+    --gradient:linear-gradient(135deg,#8b5cf6,#4f8ef7);
+  }
+  body{font-family:'Noto Sans SC',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+  body::before{content:'';position:fixed;top:-50%;left:-50%;width:200%;height:200%;background:radial-gradient(ellipse at 30% 20%,rgba(139,92,246,.12) 0%,transparent 50%),radial-gradient(ellipse at 70% 80%,rgba(79,142,247,.08) 0%,transparent 50%);pointer-events:none;z-index:0}
+  .container{max-width:680px;margin:0 auto;padding:0 16px;position:relative;z-index:1}
+  header{padding:32px 0 20px;text-align:center}
+  .logo{font-size:28px;font-weight:700;background:var(--gradient);-webkit-background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:2px;display:inline-flex;align-items:center;gap:8px}
+  .logo svg{width:28px;height:28px}
+  .subtitle{color:var(--text2);font-size:13px;margin-top:6px;letter-spacing:1px}
+  .badge-bar{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:14px;flex-wrap:wrap}
+  .level-badge{display:inline-flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--border);border-radius:20px;padding:4px 14px;font-size:12px;color:var(--text2)}
+  .level-badge .lvl-icon{font-size:14px}
+  .level-badge .lvl-name{color:var(--purple);font-weight:600}
+  .tabs{display:flex;background:var(--card);border-radius:14px;padding:4px;margin:20px 0;gap:4px}
+  .tab{flex:1;text-align:center;padding:10px 0;border-radius:10px;font-size:14px;color:var(--text2);cursor:pointer;transition:all .3s}
+  .tab.active{background:var(--gradient);color:#fff;font-weight:600;box-shadow:0 4px 15px rgba(139,92,246,.35)}
+  .tab:not(.active):hover{color:var(--text)}
+  .tab-content{display:none}
+  .tab-content.active{display:block}
+  .q-card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:28px 24px;margin-bottom:20px;text-align:center;position:relative;overflow:hidden}
+  .q-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--gradient)}
+  .q-label{display:inline-flex;align-items:center;gap:6px;background:rgba(139,92,246,.15);border:1px solid rgba(139,92,246,.3);border-radius:20px;padding:3px 12px;font-size:11px;color:var(--purple);margin-bottom:16px}
+  .q-label-dot{width:6px;height:6px;background:var(--purple);border-radius:50%;animation:pulse 2s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+  .q-text{font-size:20px;font-weight:500;line-height:1.6;color:var(--text);margin-bottom:20px}
+  .q-date{font-size:11px;color:var(--text2)}
+  .answer-form{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:24px;margin-bottom:20px}
+  .answer-form h3{font-size:15px;font-weight:600;margin-bottom:14px;display:flex;align-items:center;gap:6px}
+  textarea{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:14px;font-size:15px;color:var(--text);resize:none;outline:none;font-family:inherit;min-height:100px;transition:border .3s}
+  textarea:focus{border-color:var(--purple);box-shadow:0 0 0 3px rgba(139,92,246,.15)}
+  textarea::placeholder{color:var(--text2)}
+  .submit-btn{width:100%;margin-top:14px;padding:14px;background:var(--gradient);border:none;border-radius:12px;color:#fff;font-size:15px;font-weight:600;font-family:inherit;cursor:pointer;transition:all .3s}
+  .submit-btn:hover{transform:translateY(-2px);box-shadow:0 8px 25px rgba(139,92,246,.4)}
+  .submit-btn:active{transform:translateY(0)}
+  .submit-btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+  .ai-analysis{display:none;background:var(--card);border:1px solid var(--border);border-radius:20px;padding:28px 24px;margin-bottom:20px;text-align:center}
+  .ai-analysis.show{display:block;animation:fadeIn .5s}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+  .ai-header{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:20px;font-size:16px;font-weight:600;color:var(--purple)}
+  .ai-dots{display:flex;gap:4px}
+  .ai-dots span{width:8px;height:8px;background:var(--purple);border-radius:50%;animation:aiDot 1.4s infinite}
+  .ai-dots span:nth-child(2){animation-delay:.2s}
+  .ai-dots span:nth-child(3){animation-delay:.4s}
+  @keyframes aiDot{0%,80%,100%{transform:scale(.6);opacity:.4}40%{transform:scale(1);opacity:1}}
+  .ai-result{background:var(--card2);border:1px solid var(--border);border-radius:14px;padding:18px;text-align:left;margin-top:16px;animation:slideUp .6s .5s both}
+  @keyframes slideUp{from{opacity:0;transform:translateY(15px)}to{opacity:1;transform:translateY(0)}}
+  .ai-result h4{font-size:13px;color:var(--blue);margin-bottom:10px;display:flex;align-items:center;gap:6px}
+  .ai-tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+  .ai-tag{background:rgba(79,142,247,.15);border:1px solid rgba(79,142,247,.3);color:var(--blue);font-size:11px;padding:3px 10px;border-radius:20px}
+  .ai-text{font-size:13px;line-height:1.7;color:var(--text2)}
+  .answers-section{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:24px;margin-bottom:20px}
+  .answers-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+  .answers-header h3{font-size:15px;font-weight:600;display:flex;align-items:center;gap:6px}
+  .answer-count{background:rgba(139,92,246,.15);color:var(--purple);font-size:11px;padding:2px 8px;border-radius:10px;font-weight:600}
+  .answer-item{background:var(--card2);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:12px;animation:slideUp .4s both}
+  .answer-item:last-child{margin-bottom:0}
+  .answer-meta{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+  .answer-anon{font-size:11px;color:var(--text2);display:flex;align-items:center;gap:4px}
+  .answer-time{font-size:10px;color:var(--text2)}
+  .answer-content{font-size:14px;line-height:1.6;color:var(--text)}
+  .answer-actions{display:flex;align-items:center;gap:16px;margin-top:10px;padding-top:10px;border-top:1px solid var(--border)}
+  .action-btn{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--text2);cursor:pointer;transition:all .3s;background:none;border:none;font-family:inherit;padding:4px 8px;border-radius:8px}
+  .action-btn:hover{color:var(--pink);background:rgba(236,72,153,.1)}
+  .action-btn.liked{color:var(--pink)}
+  .share-btn{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--blue);cursor:pointer;transition:all .3s;background:none;border:none;font-family:inherit;padding:4px 8px;border-radius:8px}
+  .share-btn:hover{color:#fff;background:rgba(79,142,247,.15)}
+  .empty-state{text-align:center;padding:40px 20px;color:var(--text2)}
+  .empty-state .icon{font-size:40px;margin-bottom:12px;opacity:.5}
+  .empty-state p{font-size:13px}
+  .history-list{background:var(--card);border:1px solid var(--border);border-radius:20px;overflow:hidden;margin-bottom:16px}
+  .history-date{background:rgba(139,92,246,.08);padding:12px 20px;font-size:12px;color:var(--purple);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:6px;font-weight:600}
+  .history-item{padding:16px 20px;border-bottom:1px solid var(--border)}
+  .history-item:last-child{border-bottom:none}
+  .history-q{font-size:13px;color:var(--text);margin-bottom:6px}
+  .history-tag{font-size:10px;color:var(--purple);background:rgba(139,92,246,.1);padding:1px 6px;border-radius:4px;margin-right:6px}
+  .history-a{font-size:12px;color:var(--text2);margin-top:6px;padding-top:6px;border-top:1px dashed var(--border)}
+  .history-empty{text-align:center;padding:40px;color:var(--text2);font-size:13px}
+  .toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%) translateY(100px);background:var(--card);border:1px solid var(--purple);color:var(--text);padding:10px 24px;border-radius:30px;font-size:13px;z-index:9999;transition:transform .4s cubic-bezier(.34,1.56,.64,1);pointer-events:none;white-space:nowrap}
+  .toast.show{transform:translateX(-50%) translateY(0)}
+  .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:9998;display:none;align-items:center;justify-content:center;padding:16px}
+  .modal-overlay.show{display:flex}
+  .modal{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:28px;max-width:400px;width:100%;text-align:center}
+  .modal h3{font-size:16px;margin-bottom:10px;display:flex;align-items:center;justify-content:center;gap:6px}
+  .modal p{font-size:13px;color:var(--text2);margin-bottom:20px;line-height:1.6}
+  .modal canvas{border-radius:12px;max-width:100%}
+  .modal-btn{display:block;width:100%;padding:12px;background:var(--gradient);border:none;border-radius:10px;color:#fff;font-size:14px;font-weight:600;font-family:inherit;cursor:pointer;margin-top:14px}
+  .modal-btn.secondary{background:var(--card2);margin-top:8px}
+  footer{text-align:center;padding:30px 0 40px;color:var(--text2);font-size:11px}
+  .confetti{position:fixed;pointer-events:none;z-index:9997;animation:confettiFall 3s linear forwards}
+  @keyframes confettiFall{0%{transform:translateY(-10px) rotate(0deg);opacity:1}100%{transform:translateY(100vh) rotate(720deg);opacity:0}}
+  @media(max-width:480px){
+    .q-text{font-size:18px}
+    .q-card{padding:22px 18px}
+    .answer-form{padding:20px 16px}
+    .answers-section{padding:20px 16px}
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="logo">
+      <svg viewBox="0 0 24 24" fill="none"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#8b5cf6"/><stop offset="100%" stop-color="#4f8ef7"/></linearGradient></defs><circle cx="12" cy="12" r="10" stroke="url(#lg)" stroke-width="2" fill="none"/><path d="M12 8v4l3 3" stroke="url(#lg)" stroke-width="2" stroke-linecap="round"/></svg>
+      匿名坦白局
+    </div>
+    <div class="subtitle">说出心里话，没人会知道是你</div>
+    <div class="badge-bar">
+      <div class="level-badge" id="levelBadge">
+        <span class="lvl-icon" id="levelIcon">🌱</span>
+        <span>坦白等级</span>
+        <span class="lvl-name" id="levelName">潜水新人</span>
+      </div>
+      <div class="level-badge">
+        <span>🔥</span>
+        <span id="streakCount">0</span>
+        <span>天连续</span>
+      </div>
+      <div class="level-badge">
+        <span>💬</span>
+        <span id="totalAnswers">0</span>
+        <span>条坦白</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="tabs">
+    <div class="tab active" data-tab="today" onclick="switchTab('today')">今日坦白</div>
+    <div class="tab" data-tab="history" onclick="switchTab('history')">历史记录</div>
+  </div>
+
+  <div class="tab-content active" id="tab-today">
+    <div class="q-card">
+      <div class="q-label">
+        <span class="q-label-dot"></span>
+        <span id="qTag">#爱情</span>
+        <span style="margin-left:4px;color:var(--text2)">今日问题</span>
+      </div>
+      <div class="q-text" id="qText">加载中...</div>
+      <div class="q-date" id="qDate"></div>
+    </div>
+
+    <div class="ai-analysis" id="aiAnalysis">
+      <div class="ai-header">
+        <div class="ai-dots"><span></span><span></span><span></span></div>
+        AI 正在分析你的坦白...
+      </div>
+      <div class="ai-result" id="aiResult" style="display:none">
+        <h4>🧠 心理学分析报告</h4>
+        <div class="ai-tags" id="aiTags"></div>
+        <div class="ai-text" id="aiText"></div>
+      </div>
+    </div>
+
+    <div class="answer-form" id="answerForm">
+      <h3>✍️ 你的坦白</h3>
+      <textarea id="answerInput" placeholder="在这里写下你的真心话... 匿名提交，没人知道是你" maxlength="500"></textarea>
+      <button class="submit-btn" id="submitBtn" onclick="submitAnswer()">提交坦白</button>
+    </div>
+
+    <div class="answers-section">
+      <div class="answers-header">
+        <h3>💬 大家的坦白 <span class="answer-count" id="answerCount">0</span></h3>
+      </div>
+      <div id="answersList"></div>
+    </div>
+  </div>
+
+  <div class="tab-content" id="tab-history">
+    <div id="historyContent"></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="shareModal" onclick="closeShareModal(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <h3>📤 分享你的坦白</h3>
+    <p>长按图片保存，或截图分享到社交媒体</p>
+    <canvas id="shareCanvas" width="540" height="600"></canvas>
+    <button class="modal-btn" onclick="downloadShare()">💾 保存图片</button>
+    <button class="modal-btn secondary" onclick="closeShareModal()">关闭</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const QUESTIONS = [
+  {q:"你曾经暗恋过多久？最后表白了吗？",tag:"#爱情"},
+  {q:"目前为止，你最后悔的一件事是什么？",tag:"#秘密"},
+  {q:"如果可以回到过去，你会改变哪件事？",tag:"#秘密"},
+  {q:"你做过最疯狂的事情是什么？",tag:"#友情"},
+  {q:"你最不想让现任知道的前任故事是什么？",tag:"#爱情"},
+  {q:"工作中你撒过最大的谎是什么？",tag:"#职场"},
+  {q:"你有没有偷偷嫉妒过最好的朋友？",tag:"#友情"},
+  {q:"你最害怕失去什么？",tag:"#秘密"},
+  {q:"如果明天是世界末日，你今天会做什么？",tag:"#秘密"},
+  {q:"你曾经背叛过谁的信任吗？",tag:"#秘密"},
+  {q:"你心里有没有一个永远放不下的人？",tag:"#爱情"},
+  {q:"你最想对父母说却从没说过的话是什么？",tag:"#秘密"},
+  {q:"你对现在的工资满意吗？敢不敢说实话",tag:"#职场"},
+  {q:"你有没有假装不喜欢某人其实很喜欢？",tag:"#爱情"},
+  {q:"你做过什么让自己一直骄傲的小事？",tag:"#秘密"},
+  {q:"有没有一个人让你觉得'错过就是一辈子'？",tag:"#爱情"},
+  {q:"你最想戒掉却戒不掉的习惯是什么？",tag:"#秘密"},
+  {q:"你曾经为谁偷偷哭过？",tag:"#友情"},
+  {q:"职场中你最讨厌什么样的同事？",tag:"#职场"},
+  {q:"你有没有一瞬间想从现有关系中逃离？",tag:"#爱情"},
+  {q:"你说过的最大的谎言是什么？",tag:"#秘密"},
+  {q:"你最珍惜的一段友谊是怎么开始的？",tag:"#友情"},
+  {q:"有没有一句话你一直想说但不敢说？",tag:"#秘密"},
+  {q:"你曾经误会过朋友吗？后来道歉了吗？",tag:"#友情"},
+  {q:"你最想拥有的超能力是什么？为什么？",tag:"#秘密"},
+  {q:"你第一次心动是多大？发生了什么？",tag:"#爱情"},
+  {q:"你有没有在背后说过领导的坏话？",tag:"#职场"},
+  {q:"你做过什么让朋友感动到哭的事吗？",tag:"#友情"},
+  {q:"你相信命中注定吗？为什么？",tag:"#爱情"},
+  {q:"你最不想承认的人性弱点是什么？",tag:"#秘密"},
+  {q:"你有没有想过辞职的瞬间是因为什么？",tag:"#职场"},
+  {q:"你曾经被最信任的人伤害过吗？",tag:"#友情"},
+  {q:"你有没有一个秘密从未告诉过任何人？",tag:"#秘密"},
+  {q:"你最想挽回的一段关系是什么？",tag:"#爱情"},
+  {q:"你有没有对朋友撒过'善意的谎言'？",tag:"#友情"},
+  {q:"你现在的焦虑主要来自哪里？",tag:"#秘密"},
+  {q:"你有没有偷偷羡慕过别人的生活？",tag:"#秘密"},
+  {q:"你最害怕别人问你什么问题？",tag:"#秘密"},
+  {q:"你有没有对家人隐藏过什么秘密？",tag:"#秘密"}
+];
+
+const AI_RESULTS = [
+  {tags:["渴望被理解","内心柔软","有点小拧巴"],text:"从你的回答来看，你是一个外表冷静但内心情感丰富的人。你倾向于把真实感受藏在心里，只有在绝对安全的环境下才会流露。心理学家荣格说过：'内在的阴影越被压抑，就越会以扭曲的方式显现。'建议你试着在生活中找到更多可以安全表达情绪的出口，比如写日记或找可信赖的人倾诉。"},
+  {tags:["直觉敏锐","善于观察","慢热型"],text:"你的回答透露出一种细腻的感知力，你对周围人的情绪变化非常敏感。这既是天赋，也可能是一种负担——因为你常常承担了太多他人的情绪。建议你学会设立情绪边界，这不是自私，而是对自己和他人负责。"},
+  {tags:["独立思考","有点孤独","内心坚定"],text:"你展现出一种不随波逐流的特质，有自己的价值判断体系。但分析显示你可能承受着'高处不胜寒'的孤独感。试着发现：真正的连接不在于数量，而在于深度。找到那个能接住你的人，比拥有很多点头之交更重要。"},
+  {tags:["重感情","有故事","疗愈中"],text:"你的回答里藏着一段或几段深刻的情感经历。这些经历让你变得更加通透，也更加懂得珍惜。建议你：过去的伤口不会消失，但它们会变成你身上最坚硬的部分。给自己时间，也给自己掌声。"},
+  {tags:["表面淡定","内心戏多","渴望认可"],text:"你是一个内心世界极其丰富的人，但外在表现常常波澜不惊。研究表明，内向敏感的人往往具有更强的共情能力和创造力。你需要的是找到适合自己的表达方式，不一定是对外倾诉，可以是艺术、写作或任何让你感到释放的创作。"}
+];
+
+function getToday(){
+  const d=new Date();
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+function getDateStr(daysAgo){
+  const d=new Date();
+  d.setDate(d.getDate()-daysAgo);
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+function hashStr(s){
+  let h=0;
+  for(let i=0;i<s.length;i++) h=((h<<5)-h)+s.charCodeAt(i)|0;
+  return Math.abs(h);
+}
+function getTodayQuestion(){
+  const seed=hashStr(getToday());
+  return QUESTIONS[seed%QUESTIONS.length];
+}
+function getLevel(count){
+  if(count>=30) return {name:"坦白王者",icon:"👑",min:30};
+  if(count>=20) return {name:"灵魂倾诉者",icon:"🌟",min:20};
+  if(count>=12) return {name:"秘密守护者",icon:"🔮",min:12};
+  if(count>=6) return {name:"真心勇士",icon:"🔥",min:6};
+  if(count>=3) return {name:"坦白新手",icon:"🌱",min:3};
+  return {name:"潜水新人",icon:"🐚",min:0};
+}
+function getStreak(){
+  const data=loadData();
+  let streak=0;
+  for(let i=0;i<365;i++){
+    const d=getDateStr(i);
+    const dayData=data[d];
+    if(dayData&&dayData.answers&&dayData.answers.some(a=>a.isMine)){streak++;continue}else break;
+  }
+  return streak;
+}
+function getTotalAnswers(){
+  const data=loadData();
+  return Object.values(data).reduce((sum,d)=>sum+(d.answers?d.answers.length:0),0);
+}
+function loadData(){return JSON.parse(localStorage.getItem('confession_data')||'{}');}
+function saveData(d){localStorage.setItem('confession_data',JSON.stringify(d));}
+
+function updateLevelUI(){
+  const data=loadData();
+  const totalDays=new Set(Object.keys(data).filter(d=>data[d]&&data[d].answers&&data[d].answers.length>0)).size;
+  const level=getLevel(totalDays);
+  document.getElementById('levelName').textContent=level.name;
+  document.getElementById('levelIcon').textContent=level.icon;
+  document.getElementById('streakCount').textContent=getStreak();
+  document.getElementById('totalAnswers').textContent=getTotalAnswers();
+}
+
+function switchTab(tab){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.tab===tab));
+  document.querySelectorAll('.tab-content').forEach(c=>c.classList.toggle('active',c.id==='tab-'+tab));
+  if(tab==='history') renderHistory();
+}
+
+function renderQuestion(){
+  const q=getTodayQuestion();
+  document.getElementById('qTag').textContent=q.tag;
+  document.getElementById('qText').textContent=q.q;
+  const d=new Date();
+  const weekdays=['周日','周一','周二','周三','周四','周五','周六'];
+  document.getElementById('qDate').textContent=d.getFullYear()+'年'+(d.getMonth()+1)+'月'+d.getDate()+'日 '+weekdays[d.getDay()];
+}
+
+function escapeHtml(s){
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;').replace(/\n/g,'<br>');
+}
+
+function renderAnswers(){
+  const today=getToday();
+  const data=loadData();
+  const answers=data[today]?data[today].answers:[];
+  document.getElementById('answerCount').textContent=answers.length;
+  const list=document.getElementById('answersList');
+  if(answers.length===0){
+    list.innerHTML='<div class="empty-state"><div class="icon">💭</div><p>还没有人坦白<br>做第一个勇敢的人吧</p></div>';
+    return;
+  }
+  list.innerHTML=answers.map((a,i)=>`
+    <div class="answer-item" style="animation-delay:${Math.min(i*0.05,0.3)}s">
+      <div class="answer-meta">
+        <span class="answer-anon">👤 ${escapeHtml(a.anonId)}</span>
+        <span class="answer-time">${a.time||''}</span>
+      </div>
+      <div class="answer-content">${escapeHtml(a.text)}</div>
+      <div class="answer-actions">
+        <button class="action-btn ${a.liked?'liked':''}" onclick="toggleLike('${a.id}')" id="like-btn-${a.id}">
+          ❤️ <span class="count">${a.likes||0}</span>
+        </button>
+        ${a.isMine?'<button class="share-btn" onclick="shareAnswer(\''+a.id+'\')">📤 分享</button>':''}
+      </div>
+    </div>
+  `).join('');
+}
+
+const ANON_NAMES=['迷途小鹿','夜空流星','深海灯塔','孤独星球','温柔月光','静默海浪','迷雾森林','午夜旅人','孤独海盗','沉默鲸鱼','迷航帆船','寂静玫瑰','星光漫步者','月下独酌','暗夜蝴蝶','孤独蒲公英','沉默信鸽'];
+const ANON_ADJ=['温柔的','忧郁的','勇敢的','神秘的','安静的','浪漫的','俏皮的','深沉的','自由的','梦幻的','沉默的','热烈的','孤独的','安静的','淡淡的'];
+function generateAnonId(){
+  const adj=ANON_ADJ[Math.floor(Math.random()*ANON_ADJ.length)];
+  const name=ANON_NAMES[Math.floor(Math.random()*ANON_NAMES.length)];
+  return adj+name;
+}
+
+function submitAnswer(){
+  const input=document.getElementById('answerInput');
+  const text=input.value.trim();
+  if(!text){showToast('请先写下你的坦白');return;}
+  if(text.length<5){showToast('坦白太短了，多说一点吧~');return;}
+  const btn=document.getElementById('submitBtn');
+  btn.disabled=true;
+  btn.textContent='提交中...';
+  setTimeout(()=>{
+    const today=getToday();
+    const data=loadData();
+    if(!data[today]) data[today]={question:getTodayQuestion(),answers:[]};
+    const myAnswer={
+      id:Date.now().toString(),
+      text:text,
+      anonId:generateAnonId(),
+      time:new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'}),
+      likes:0,liked:false,isMine:true,date:today
+    };
+    data[today].answers.push(myAnswer);
+    saveData(data);
+    input.value='';
+    btn.disabled=false;
+    btn.textContent='提交坦白';
+    showToast('坦白成功！你是最勇敢的 💪');
+    renderAnswers();
+    updateLevelUI();
+    showAIAnalysis(text);
+    spawnConfetti();
+  },800);
+}
+
+function showAIAnalysis(text){
+  const panel=document.getElementById('aiAnalysis');
+  const result=document.getElementById('aiResult');
+  panel.classList.add('show');
+  result.style.display='none';
+  const seed=hashStr(text+getToday());
+  const ai=AI_RESULTS[seed%AI_RESULTS.length];
+  setTimeout(()=>{
+    document.getElementById('aiTags').innerHTML=ai.tags.map(t=>'<span class="ai-tag">'+t+'</span>').join('');
+    document.getElementById('aiText').textContent=ai.text;
+    result.style.display='block';
+  },2500);
+}
+
+function toggleLike(id){
+  const today=getToday();
+  const data=loadData();
+  const ans=data[today].answers.find(a=>a.id===id);
+  if(!ans) return;
+  if(ans.liked){ans.likes=Math.max(0,ans.likes-1);ans.liked=false;}
+  else{ans.likes++;ans.liked=true;}
+  saveData(data);
+  const btn=document.getElementById('like-btn-'+id);
+  if(btn) btn.classList.toggle('liked',ans.liked);
+  const countEl=btn?btn.querySelector('.count'):null;
+  if(countEl) countEl.textContent=ans.likes;
+}
+
+function shareAnswer(id){
+  const today=getToday();
+  const data=loadData();
+  const ans=data[today]?data[today].answers.find(a=>a.id===id):null;
+  if(!ans) return;
+  const q=getTodayQuestion();
+  generateShareCanvas(q.q,q.tag,ans.text,ans.anonId);
+  document.getElementById('shareModal').classList.add('show');
+}
+
+function generateShareCanvas(q,qTag,answer,anonId){
+  const canvas=document.getElementById('shareCanvas');
+  const ctx=canvas.getContext('2d');
+  const W=540,H=600;
+  ctx.clearRect(0,0,W,H);
+  // Background gradient
+  const grad=ctx.createLinearGradient(0,0,W,H);
+  grad.addColorStop(0,'#0d0d1a');
+  grad.addColorStop(0.5,'#13132a');
+  grad.addColorStop(1,'#1a0d2e');
+  ctx.fillStyle=grad;
+  ctx.fillRect(0,0,W,H);
+  // Decorative orbs
+  ctx.globalAlpha=0.07;
+  const orb1=ctx.createRadialGradient(80,80,0,80,80,250);
+  orb1.addColorStop(0,'#8b5cf6');orb1.addColorStop(1,'transparent');
+  ctx.fillStyle=orb1;ctx.fillRect(0,0,W,H);
+  const orb2=ctx.createRadialGradient(460,520,0,460,520,220);
+  orb2.addColorStop(0,'#4f8ef7');orb2.addColorStop(1,'transparent');
+  ctx.fillStyle=orb2;ctx.fillRect(0,0,W,H);
+  ctx.globalAlpha=1;
+  // Top accent bar
+  const barGrad=ctx.createLinearGradient(0,0,W,0);
+  barGrad.addColorStop(0,'#8b5cf6');barGrad.addColorStop(1,'#4f8ef7');
+  ctx.fillStyle=barGrad;
+  roundRect(ctx,0,0,W,4,2);ctx.fill();
+  // Logo
+  ctx.textAlign='center';
+  ctx.fillStyle='#8b5cf6';
+  ctx.font='bold 17px sans-serif';
+  ctx.fillText('匿名坦白局',W/2,46);
+  // Tag
+  ctx.fillStyle='rgba(139,92,246,0.7)';
+  ctx.font='12px sans-serif';
+  ctx.fillText(qTag+' · 今日坦白问题',W/2,74);
+  // Question card
+  roundRect(ctx,30,96,W-60,120,16);
+  ctx.fillStyle='rgba(19,19,42,0.9)';
+  ctx.fill();
+  ctx.strokeStyle='rgba(139,92,246,0.3)';
+  ctx.lineWidth=1;
+  ctx.stroke();
+  // Question text
+  ctx.fillStyle='#e0dff0';
+  ctx.font='bold 19px sans-serif';
+  const qLines=wrapText(ctx,q,W-80);
+  qLines.slice(0,4).forEach((l,i)=>ctx.fillText(l,W/2,128+i*28));
+  // Divider
+  ctx.strokeStyle='rgba(139,92,246,0.25)';
+  ctx.setLineDash([8,5]);
+  ctx.beginPath();ctx.moveTo(50,232);ctx.lineTo(W-50,232);ctx.stroke();
+  ctx.setLineDash([]);
+  // Answer label
+  ctx.fillStyle='#4f8ef7';
+  ctx.font='12px sans-serif';
+  ctx.fillText('— '+anonId+' 的坦白',W/2,256);
+  // Answer text card
+  roundRect(ctx,30,270,W-60,200,16);
+  ctx.fillStyle='rgba(26,26,56,0.9)';
+  ctx.fill();
+  ctx.strokeStyle='rgba(79,142,247,0.25)';
+  ctx.lineWidth=1;
+  ctx.stroke();
+  // Answer text
+  ctx.fillStyle='#ffffff';
+  ctx.font='16px sans-serif';
+  const aLines=wrapText(ctx,answer,W-80);
+  aLines.slice(0,7).forEach((l,i)=>ctx.fillText(l,W/2,302+i*26));
+  // Bottom
+  ctx.fillStyle='rgba(255,255,255,0.25  ctx.fillStyle='rgba(255,255,255,0.25)';
+  ctx.font='11px sans-serif';
+  ctx.fillText(anonId+' · 匿名坦白局',W/2,H-24);
+  ctx.textAlign='left';
+}
+function roundRect(ctx,x,y,w,h,r){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);
+  ctx.lineTo(x+w-r,y);
+  ctx.quadraticCurveTo(x+w,y,x+w,y+r);
+  ctx.lineTo(x+w,y+h-r);
+  ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+  ctx.lineTo(x+r,y+h);
+  ctx.quadraticCurveTo(x,y+h,x,y+h-r);
+  ctx.lineTo(x,y+r);
+  ctx.quadraticCurveTo(x,y,x+r,y);
+  ctx.closePath();
+}
+function wrapText(ctx,text,maxW){
+  const result=[];
+  const paras=text.split('\n');
+  paras.forEach(para=>{
+    if(!para.trim()){result.push('');return;}
+    let line='';
+    for(let ch of para){
+      const test=line+ch;
+      if(ctx.measureText(test).width>maxW&&line){result.push(line);line=ch;}
+      else line=test;
+    }
+    if(line) result.push(line);
+  });
+  return result;
+}
+function downloadShare(){
+  const canvas=document.getElementById('shareCanvas');
+  const link=document.createElement('a');
+  link.download='我的坦白.png';
+  link.href=canvas.toDataURL('image/png');
+  link.click();
+  showToast('图片已保存 📤');
+}
+function closeShareModal(e){
+  if(e&&e.target!==document.getElementById('shareModal')) return;
+  document.getElementById('shareModal').classList.remove('show');
+}
+function renderHistory(){
+  const container=document.getElementById('historyContent');
+  const data=loadData();
+  let html='';
+  let hasHistory=false;
+  for(let i=1;i<=7;i++){
+    const date=getDateStr(i);
+    const dayData=data[date];
+    if(!dayData||!dayData.answers||dayData.answers.length===0) continue;
+    hasHistory=true;
+    const d=new Date();d.setDate(d.getDate()-i);
+    const dateStr=(d.getMonth()+1)+'月'+d.getDate()+'日';
+    const q=dayData.question||{q:'今日问题',tag:''};
+    html+='<div class="history-list">';
+    html+='<div class="history-date">📅 '+dateStr+' <span style="margin-left:auto;font-size:11px;opacity:.7">'+q.tag+'</span></div>';
+    html+='<div style="padding:12px 20px;background:rgba(139,92,246,.05);border-bottom:1px solid var(--border);font-size:13px;color:var(--text)">'+escapeHtml(q.q)+'</div>';
+    dayData.answers.forEach(a=>{
+      html+='<div class="history-item">';
+      html+='<div style="display:flex;justify-content:space-between;align-items:center">';
+      html+='<span style="font-size:11px;color:var(--text2)">👤 '+escapeHtml(a.anonId)+'</span>';
+      html+='<span style="font-size:10px;color:var(--text2)">'+a.time+'</span>';
+      html+='</div>';
+      html+='<div class="history-a">'+escapeHtml(a.text)+'</div>';
+      html+='</div>';
+    });
+    html+='</div>';
+  }
+  if(!hasHistory){
+    container.innerHTML='<div class="history-empty"><div style="font-size:40px;opacity:.4;margin-bottom:12px">📜</div><p>最近7天还没有历史记录<br>提交你的第一条坦白吧</p></div>';
+    return;
+  }
+  container.innerHTML=html;
+}
+let toastTimer;
+function showToast(msg){
+  const toast=document.getElementById('toast');
+  toast.textContent=msg;
+  toast.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>toast.classList.remove('show'),2500);
+}
+function spawnConfetti(){
+  const colors=['#8b5cf6','#4f8ef7','#ec4899','#f472b6','#a78bfa','#60a5fa'];
+  const container=document.getElementById('confettiContainer')||document.body;
+  for(let i=0;i<40;i++){
+    const el=document.createElement('div');
+    el.className='confetti';
+    el.style.cssText=`left:${Math.random()*100}vw;top:-10px;width:${6+Math.random()*8}px;height:${6+Math.random()*8}px;background:${colors[Math.floor(Math.random()*colors.length)]};border-radius:${Math.random()>.5?'50%':'2px'};animation-duration:${2+Math.random()*2}s;animation-delay:${Math.random()*.8}s`;
+    document.body.appendChild(el);
+    setTimeout(()=>el.remove(),4000);
+  }
+}
+// Init
+document.addEventListener('DOMContentLoaded',()=>{
+  renderQuestion();
+  renderAnswers();
+  updateLevelUI();
+});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape') closeShareModal();
+});
+</script>
+</body>
+</html>
